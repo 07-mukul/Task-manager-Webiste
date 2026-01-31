@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Task</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.0/build/SplineViewer.js"></script>
+</head>
+<body>
+    <canvas id="particle-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none;"></canvas>
+    <spline-viewer id="spline-background" url="https://prod.spline.design/6Wq1Q7YGyM-iab9i/scene.splinecode" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;"></spline-viewer>
+    <div class="container">
+        <h1>✏️ Edit Task</h1>
+        <form action="/edit/{{ task.id }}" method="POST">
+            <label for="title">📌 Title:</label>
+            <input type="text" id="title" name="title" value="{{ task.title }}" required>
+            
+            <label for="description">📝 Description:</label>
+            <textarea id="description" name="description">{{ task.description }}</textarea>
+            
+            <label for="status">🔄 Status:</label>
+            <select id="status" name="status">
+                <option value="To Do" {% if task.status == 'To Do' %}selected{% endif %}>To Do</option>
+                <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Done" {% if task.status == 'Done' %}selected{% endif %}>Done</option>
+            </select>
+            
+            <button type="submit" class="btn">💾 Update Task</button>
+        </form>
+        <a href="/" class="btn cancel">⬅️ Cancel</a>
+    </div>
+</body>
+</html>

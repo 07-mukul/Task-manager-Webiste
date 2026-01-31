@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.0.0/build/SplineViewer.js"></script>
+</head>
+<body>
+    <canvas id="particle-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none;"></canvas>
+    <spline-viewer id="spline-background" url="https://prod.spline.design/6Wq1Q7YGyM-iab9i/scene.splinecode" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;"></spline-viewer>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Task Manager</h1>
+            <div class="user-info">
+                <span>Welcome, {{ current_user.username }}!</span>
+                <a href="{{ url_for('logout') }}" class="btn logout">🚪 Logout</a>
+            </div>
+        </div>
+        <a href="#add-form" class="btn">➕ Add New Task</a>
+        
+        <h2>📝 Task List</h2>
+        {% if tasks %}
+        <div class="task-list">
+            {% for task in tasks %}
+            <div class="task-card {{ task.status.lower().replace(' ', '-') }}" style="--i: {{ loop.index }}">
+                <div class="task-title">{{ task.title }}</div>
+                <div class="task-description">{{ task.description or 'No description' }}</div>
+                <span class="task-status status-{{ task.status.lower().replace(' ', '-') }}">{{ task.status }}</span>
+                <div class="task-actions">
+                    <a href="/edit/{{ task.id }}" class="btn edit">Edit</a>
+                    <form action="/delete/{{ task.id }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn delete" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-tasks">
+            <p>No tasks yet. Add one below! 📝</p>
+        </div>
+        {% endif %}
+        
+        <h2 id="add-form">➕ Add Task</h2>
+        <form action="/add" method="POST">
+            <label for="title">📌 Title:</label>
+            <input type="text" id="title" name="title" required>
+            
+            <label for="description">📝 Description:</label>
+            <textarea id="description" name="description"></textarea>
+            
+            <label for="status">🔄 Status:</label>
+            <select id="status" name="status">
+                <option value="To Do">To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+            </select>
+            
+            <button type="submit" class="btn">💾 Add Task</button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
